@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCAI Space — Skills Lab Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{--p:#1B3FA0;--pl:#EEF2FF;--pd:#142E75;--cy:#06B6D4;--cyl:#ECFEFF;--g:#10B981;--gl:#ECFDF5;--am:#F59E0B;--aml:#FFFBEB;--r:#EF4444;--rl:#FEF2F2;--pu:#8B5CF6;--pul:#F5F3FF;--bg:#F1F5F9;--su:#FFFFFF;--tx:#1E293B;--t2:#64748B;--t3:#94A3B8;--br:#E2E8F0;--sh:0 1px 3px rgba(0,0,0,.07);--shm:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);--shl:0 10px 15px -3px rgba(0,0,0,.08);--shxl:0 20px 25px -5px rgba(0,0,0,.1);--rad:10px;--radl:16px;--radxl:24px;--radf:9999px;--sw:244px;--tr:all .18s cubic-bezier(.4,0,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--br);border-radius:99px}
+#app{height:100vh;overflow:hidden}
+/* LOGIN */
+.lw{min-height:100vh;background:linear-gradient(135deg,#0F2460 0%,#1B3FA0 45%,#06B6D4 100%);display:flex;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden}
+.lw::before,.lw::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.06)}
+.lw::before{width:500px;height:500px;top:-200px;right:-150px}
+.lw::after{width:350px;height:350px;bottom:-150px;left:-100px}
+.lcard{background:rgba(255,255,255,.97);border-radius:var(--radxl);padding:40px;width:100%;max-width:496px;box-shadow:var(--shxl);position:relative;z-index:1}
+.brd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brd-txt{font-size:21px;line-height:1.1}.brd-txt strong{font-weight:900;color:#1B3FA0}.brd-txt span{font-weight:400;color:#1B3FA0}
+.brd-pow{font-size:10px;color:#64748B;font-weight:500}
+.tagline{font-size:12px;color:#1B3FA0;font-weight:600;border-left:3px solid #1B3FA0;padding-left:10px;line-height:1.8;margin-bottom:24px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.rc{border:2px solid var(--br);border-radius:var(--rad);padding:16px 12px;cursor:pointer;transition:var(--tr);text-align:center;background:var(--bg)}
+.rc:hover,.rc.sel{border-color:var(--p);background:var(--pl);transform:translateY(-2px);box-shadow:var(--shm)}
+.re{font-size:26px;display:block;margin-bottom:6px}.rn{font-weight:700;font-size:13px}.rd{font-size:11px;color:var(--t2);margin-top:2px}
+.lbl{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px}
+.inp{padding:10px 13px;border:1.5px solid var(--br);border-radius:8px;font-family:inherit;font-size:14px;color:var(--tx);background:var(--su);transition:var(--tr);outline:none;width:100%}
+.inp:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(27,63,160,.1)}
+.fc{display:flex;flex-direction:column;gap:11px}
+.btn{padding:10px 18px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:var(--tr);display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.bp{background:linear-gradient(135deg,#1B3FA0,#142E75);color:white;box-shadow:0 4px 12px rgba(27,63,160,.3)}
+.bp:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(27,63,160,.4)}
+.bs{background:var(--bg);color:var(--tx);border:1.5px solid var(--br)}.bs:hover{background:var(--br)}
+.bg2{background:linear-gradient(135deg,var(--g),#059669);color:white;box-shadow:0 4px 12px rgba(16,185,129,.3)}
+.bg2:hover{transform:translateY(-1px)}
+.br2{background:linear-gradient(135deg,var(--r),#DC2626);color:white}
+.bam{background:linear-gradient(135deg,var(--am),#D97706);color:white}
+.bsm{padding:6px 12px;font-size:12px}.blg{padding:13px 26px;font-size:15px}.bfu{width:100%}
+/* LAYOUT */
+.al{display:flex;height:100vh;overflow:hidden}
+.sb{width:var(--sw);background:#0F172A;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sbl{padding:16px 14px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sbt{font-size:14px;font-weight:800;color:white;line-height:1.1}.sbs{font-size:10px;color:rgba(255,255,255,.35)}
+.sbs2{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.3);padding:13px 16px 5px}
+.sbn{padding:6px 8px;flex:1}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;cursor:pointer;transition:var(--tr);margin-bottom:2px;color:rgba(255,255,255,.55);font-size:13px;font-weight:500}
+.ni:hover{background:rgba(255,255,255,.07);color:white}
+.ni.on{background:linear-gradient(135deg,rgba(27,63,160,.5),rgba(6,182,212,.2));color:white}
+.nic{font-size:15px;flex-shrink:0;width:18px;text-align:center}
+.nbg{margin-left:auto;background:var(--r);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:var(--radf)}
+.sbf{padding:13px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px}
+.av{border-radius:var(--radf);display:flex;align-items:center;justify-content:center;font-weight:700;color:white;flex-shrink:0}
+.asm{width:26px;height:26px;font-size:10px}.amd{width:34px;height:34px;font-size:13px}.alg{width:44px;height:44px;font-size:16px}
+.sbu{font-size:13px;font-weight:600;color:white}.sbr{font-size:11px;color:rgba(255,255,255,.35)}
+.mn{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tb{background:var(--su);border-bottom:1px solid var(--br);padding:0 22px;height:54px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.tbt{font-size:15px;font-weight:700}.tbs{font-size:12px;color:var(--t2)}.tba{margin-left:auto;display:flex;align-items:center;gap:9px}
+.pg{flex:1;overflow-y:auto;padding:22px}
+/* CARDS */
+.card{background:var(--su);border-radius:var(--rad);padding:18px;box-shadow:var(--sh);border:1px solid var(--br)}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ct{font-size:14px;font-weight:700}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{background:var(--su);border-radius:var(--rad);padding:18px;border:1px solid var(--br);box-shadow:var(--sh);position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:0;right:0;width:70px;height:70px;border-radius:0 var(--rad) 0 70px;opacity:.06}
+.sc.bl::after{background:var(--p)}.sc.gr::after{background:var(--g)}.sc.am::after{background:var(--am)}.sc.pu::after{background:var(--pu)}.sc.cy::after{background:var(--cy)}
+.si2{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:11px}
+.si2.bl{background:var(--pl)}.si2.gr{background:var(--gl)}.si2.am{background:var(--aml)}.si2.pu{background:var(--pul)}.si2.cy{background:var(--cyl)}
+.sv{font-size:26px;font-weight:900;line-height:1}.sl{font-size:12px;color:var(--t2);margin-top:3px}
+.sd{font-size:11px;font-weight:600;margin-top:7px;display:flex;align-items:center;gap:3px}
+.sd.up{color:var(--g)}.sd.dn{color:var(--r)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:18px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);padding:9px 13px;background:var(--bg);border-bottom:1px solid var(--br)}
+th:first-child{border-radius:7px 0 0 7px}th:last-child{border-radius:0 7px 7px 0}
+td{padding:11px 13px;border-bottom:1px solid var(--br);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(241,245,249,.5)}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:var(--radf);font-size:11px;font-weight:600}
+.bgg{background:var(--gl);color:#065F46}.bga{background:var(--aml);color:#92400E}.bgr3{background:var(--rl);color:#991B1B}.bgb{background:var(--pl);color:var(--pd)}.bgp{background:var(--pul);color:#5B21B6}.bggr{background:#F1F5F9;color:var(--t2)}.bgc{background:var(--cyl);color:#0E7490}
+/* PROGRESS */
+.pb{height:6px;background:var(--br);border-radius:var(--radf);overflow:hidden}
+.pf{height:100%;border-radius:var(--radf);transition:width .6s ease}
+.pf.g{background:linear-gradient(90deg,var(--g),#34D399)}.pf.b{background:linear-gradient(90deg,var(--p),var(--cy))}.pf.a{background:linear-gradient(90deg,var(--am),#FCD34D)}.pf.p{background:linear-gradient(90deg,var(--pu),#A78BFA)}
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--br);margin-bottom:18px}
+.tab{padding:9px 18px;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:var(--tr)}
+.tab:hover{color:var(--tx)}.tab.on{color:var(--p);border-bottom-color:var(--p)}
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;animation:fi .2s ease}
+.mbox{background:var(--su);border-radius:var(--radl);padding:26px;width:100%;max-width:500px;box-shadow:var(--shxl);animation:su .25s ease}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mt2{font-size:16px;font-weight:700}
+.mx{background:none;border:none;cursor:pointer;font-size:17px;color:var(--t2);padding:4px;border-radius:4px}.mx:hover{background:var(--bg)}
+.mfr{margin-top:22px;display:flex;gap:9px;justify-content:flex-end}
+/* FILTER */
+.fb{display:flex;align-items:center;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.fsel{padding:7px 11px;border:1.5px solid var(--br);border-radius:7px;font-family:inherit;font-size:13px;color:var(--tx);background:var(--su);cursor:pointer;outline:none}
+.fsel:focus{border-color:var(--p)}
+.siwrap{position:relative}
+.siwrap .sico{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t3)}
+.sinp{padding:7px 11px 7px 30px;border:1.5px solid var(--br);border-radius:7px;font-family:inherit;font-size:13px;color:var(--tx);background:var(--su);outline:none;width:200px}
+.sinp:focus{border-color:var(--p)}
+/* ALERT */
+.alert{padding:11px 14px;border-radius:7px;display:flex;align-items:flex-start;gap:9px;font-size:13px;margin-bottom:11px}
+.ali{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF}
+.alg{background:var(--gl);border:1px solid #A7F3D0;color:#065F46}
+.alw{background:var(--aml);border:1px solid #FDE68A;color:#92400E}
+.ald{background:var(--rl);border:1px solid #FECACA;color:#991B1B}
+/* LIVE DOT */
+.ld{width:7px;height:7px;border-radius:50%;background:var(--g);animation:pulse 1.5s infinite;flex-shrink:0;display:inline-block}
+/* CALENDAR */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.calh{text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;color:var(--t2);padding:6px 3px}
+.cald{min-height:78px;padding:5px;border-radius:7px;cursor:pointer;transition:var(--tr);border:1px solid transparent}
+.cald:hover{background:var(--bg);border-color:var(--br)}
+.cald.today{background:var(--pl);border-color:#C7D2FE}
+.caldn{font-size:12px;font-weight:600;margin-bottom:3px}
+.cald.today .caldn{color:var(--p);font-weight:800}
+.cald.oth .caldn{color:var(--t3)}
+.cev{width:100%;padding:2px 4px;border-radius:3px;font-size:9px;font-weight:600;color:white;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cev.b{background:var(--p)}.cev.g{background:var(--g)}.cev.a{background:var(--am)}.cev.pu{background:var(--pu)}.cev.c{background:var(--cy)}
+/* LEADERBOARD */
+.lbi{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:var(--rad);margin-bottom:7px;border:1px solid var(--br);transition:var(--tr)}
+.lbi:hover{transform:translateX(3px);box-shadow:var(--shm)}
+.lbr{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:800;flex-shrink:0}
+.r1{background:linear-gradient(135deg,#F59E0B,#EF4444);color:white}.r2{background:linear-gradient(135deg,#94A3B8,#64748B);color:white}.r3{background:linear-gradient(135deg,#F97316,#B45309);color:white}.rn{background:var(--bg);color:var(--t2)}
+/* TEACHER MOBILE */
+.tl{height:100vh;display:flex;flex-direction:column;background:var(--bg);max-width:430px;margin:0 auto;position:relative;box-shadow:0 0 60px rgba(0,0,0,.2)}
+.ttop{background:linear-gradient(135deg,#0F2460,#1B3FA0);padding:14px 18px;color:white;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tpg{flex:1;overflow-y:auto;padding:14px}
+.tbot{background:var(--su);border-top:1px solid var(--br);display:flex;padding:7px 0 11px;flex-shrink:0}
+.tni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:3px}
+.tni .ico{font-size:20px;color:var(--t3);transition:var(--tr)}.tni .lbl{font-size:10px;color:var(--t3);font-weight:500}
+.tni.on .ico{color:var(--p)}.tni.on .lbl{color:var(--p);font-weight:700}
+/* MISSION CARD */
+.mc{background:linear-gradient(135deg,#0F2460,#1B3FA0);border-radius:var(--radl);padding:18px;color:white;position:relative;overflow:hidden}
+.mc::before{content:'🚀';position:absolute;font-size:80px;right:-10px;bottom:-10px;opacity:.12}
+.mcn{font-size:10px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.1em}
+.mct{font-size:18px;font-weight:800;margin:5px 0 8px}
+.mcm{font-size:12px;opacity:.7;display:flex;gap:10px}
+/* CLASSROOM MAP */
+.mapwrap{background:var(--su);border-radius:var(--rad);padding:14px;border:1px solid var(--br)}
+.mapleg{display:flex;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.legit{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2)}
+.legdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+/* STUDENT PANEL */
+.spov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;justify-content:flex-end}
+.sp{width:320px;background:var(--su);height:100%;overflow-y:auto;animation:sir .3s ease;display:flex;flex-direction:column}
+.sph{background:linear-gradient(135deg,var(--p),var(--cy));padding:18px;color:white;position:sticky;top:0;z-index:1}
+.spb{padding:18px;flex:1}
+/* HISTORY */
+.wk-grp{margin-bottom:20px}
+.wk-hd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);padding:0 0 8px;border-bottom:1px solid var(--br);margin-bottom:10px}
+.day-grp{margin-bottom:12px}
+.day-hd{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.mis-row{background:var(--su);border:1px solid var(--br);border-radius:var(--rad);margin-bottom:6px;overflow:hidden;cursor:pointer;transition:var(--tr)}
+.mis-row:hover{border-color:var(--p);box-shadow:var(--shm)}
+.mis-row-hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px}
+.mis-row-body{padding:0 14px 12px;display:none}
+.mis-row.open .mis-row-body{display:block}
+.mis-row.open{border-color:var(--p)}
+.stu-prog-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--br)}
+.stu-prog-row:last-child{border-bottom:none}
+/* REPORT CARD */
+.rcwrap{min-height:100vh;background:linear-gradient(135deg,#0F2460,#1B3FA0 50%,#06B6D4);padding:20px;display:flex;align-items:flex-start;justify-content:center}
+.rc{max-width:580px;width:100%;background:white;border-radius:var(--radxl);overflow:hidden;box-shadow:var(--shxl)}
+.rch{background:linear-gradient(135deg,#0F2460,#1B3FA0);padding:30px;color:white;text-align:center;position:relative;overflow:hidden}
+.rch::before{content:'⭐';font-size:100px;position:absolute;right:-20px;top:-20px;opacity:.08}
+.rcb{padding:24px}
+.skrow{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg);border-radius:var(--rad);margin-bottom:8px;border:1px solid var(--br)}
+.skico{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+/* CHIP */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--radf);font-size:12px;font-weight:500;background:var(--bg);border:1px solid var(--br);color:var(--t2)}
+.chip.on{background:var(--pl);border-color:var(--p);color:var(--p)}
+.divider{height:1px;background:var(--br);margin:13px 0}
+.tl2{display:flex;gap:11px;margin-bottom:13px}
+.tl2-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;position:relative}
+.tl2-dot::after{content:'';position:absolute;left:3px;top:10px;width:2px;height:26px;background:var(--br)}
+.tl2:last-child .tl2-dot::after{display:none}
+/* HALF BADGE */
+.half-a{background:linear-gradient(135deg,#1B3FA0,#06B6D4);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--radf)}
+.half-b{background:linear-gradient(135deg,#8B5CF6,#DB2777);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--radf)}
+/* SEATING EDIT */
+.stu-node{cursor:pointer;transition:opacity .15s}
+.stu-node.sel-swap circle:first-child{stroke:#F59E0B!important;stroke-width:3!important}
+.stu-node.edit-hover{opacity:.8}
+/* ANIMATIONS */
+@keyframes fi{from{opacity:0}to{opacity:1}}@keyframes su{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}@keyframes sir{from{transform:translateX(100%)}to{transform:translateX(0)}}@keyframes sib{from{transform:translateY(100%)}to{transform:translateY(0)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.fade{animation:fi .3s ease}
+@media(max-width:860px){.sg{grid-template-columns:repeat(2,1fr)}.g2,.g12,.g21{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ══ BRAND SVG (inline, used in sidebar) ══
+const BIRD_SVG_WH = `<svg viewBox="0 0 52 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:28px;height:24px"><path d="M28 22 L6 8 L11 17" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22 L8 4 L14 14" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22 L12 1 L18 12" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22 Q35 16 50 18" stroke="white" stroke-width="3" stroke-linecap="round"/><path d="M28 22 L23 36 M28 22 L33 36" stroke="white" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="18" r="3.5" fill="white"/></svg>`;
+const BIRD_SVG_BL = `<svg viewBox="0 0 52 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:44px;height:37px"><path d="M28 22 L6 8 L11 17" stroke="#1B3FA0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22 L8 4 L14 14" stroke="#1B3FA0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22 L12 1 L18 12" stroke="#1B3FA0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 22 Q35 16 50 18" stroke="#1B3FA0" stroke-width="3" stroke-linecap="round"/><path d="M28 22 L23 36 M28 22 L33 36" stroke="#1B3FA0" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="18" r="3.5" fill="#1B3FA0"/></svg>`;
+
+// ══ MOCK DATA ══
+const DATA = {
+ schools:[
+  {id:1,name:'Sunrise Public School',city:'Mumbai',state:'Maharashtra',students:187,teachers:8,grade:'VI–VIII',status:'Active',setup:'Complete',missions:12,score:84},
+  {id:2,name:'Delhi Model School',city:'New Delhi',state:'Delhi',students:210,teachers:9,grade:'VI–VIII',status:'Active',setup:'Complete',missions:9,score:78},
+  {id:3,name:'Greenwood Academy',city:'Bangalore',state:'Karnataka',students:165,teachers:7,grade:'VI–VIII',status:'Active',setup:'Partial',missions:7,score:71},
+  {id:4,name:"St. Mary's School",city:'Chennai',state:'Tamil Nadu',students:198,teachers:8,grade:'VI–VIII',status:'Active',setup:'Complete',missions:11,score:81},
+  {id:5,name:'Heritage School',city:'Hyderabad',state:'Telangana',students:87,teachers:4,grade:'VI–VIII',status:'Onboarding',setup:'Pending',missions:3,score:62},
+ ],
+ inventory:[
+  {id:1,name:'Arduino UNO R3',sku:'ARD-001',cat:'Microcontroller',school:'Sunrise Public School',shipped:20,recv:20,cond:'Good',status:'Active'},
+  {id:2,name:'LED Pack (Mixed)',sku:'LED-002',cat:'Components',school:'Delhi Model School',shipped:200,recv:195,cond:'Good',status:'Active'},
+  {id:3,name:'Servo Motor SG90',sku:'SRV-003',cat:'Robotics',school:'Greenwood Academy',shipped:30,recv:28,cond:'Good',status:'Active'},
+  {id:4,name:'Ultrasonic Sensor HC-SR04',sku:'SEN-004',cat:'Sensors',school:'Sunrise Public School',shipped:25,recv:25,cond:'Good',status:'Active'},
+  {id:5,name:'Jumper Wires Pack',sku:'JMP-005',cat:'Components',school:"St. Mary's School",shipped:100,recv:100,cond:'Good',status:'Active'},
+  {id:6,name:'Breadboard 830pt',sku:'BRD-006',cat:'Components',school:'Heritage School',shipped:20,recv:18,cond:'Good',status:'Active'},
+  {id:7,name:'Chromebook Lenovo 300e',sku:'CHR-007',cat:'Hardware',school:'Sunrise Public School',shipped:20,recv:20,cond:'Good',status:'Active'},
+  {id:8,name:'Raspberry Pi 4B',sku:'RPI-008',cat:'Microcontroller',school:'Delhi Model School',shipped:5,recv:4,cond:'Partial Damage',status:'Flagged'},
+  {id:9,name:'IR Sensor Module',sku:'SEN-009',cat:'Sensors',school:"St. Mary's School",shipped:30,recv:30,cond:'Good',status:'Active'},
+  {id:10,name:'DC Motor + L298N',sku:'MOT-010',cat:'Robotics',school:'Greenwood Academy',shipped:15,recv:12,cond:'Good',status:'Low Stock'},
+ ],
+ tickets:[
+  {id:'TKT-001',school:'Sunrise Public School',component:'Arduino UNO R3',qty:3,type:'Replacement',urgency:'High',status:'Open',desc:'Three units stopped working after session 5',date:'2026-06-20'},
+  {id:'TKT-002',school:'Delhi Model School',component:'Raspberry Pi 4B',qty:1,type:'Repair',urgency:'Medium',status:'In Progress',desc:'One unit has damaged USB port',date:'2026-06-18'},
+  {id:'TKT-003',school:'Greenwood Academy',component:'DC Motor + L298N',qty:3,type:'Resupply',urgency:'Low',status:'Resolved',desc:'Additional stock needed for new batch',date:'2026-06-10'},
+  {id:'TKT-004',school:'Heritage School',component:'Jumper Wires',qty:50,type:'Resupply',urgency:'Medium',status:'Open',desc:'Initial supply running low',date:'2026-06-24'},
+ ],
+ trainings:[
+  {id:1,batch:'Batch MH-01',school:'Sunrise Public School',teachers:'Priya Sharma, Ankit Desai',topic:'Digital Missions 1–8',trainer:'Rajan Mehta',date:'2026-07-05',mode:'Offline',status:'Scheduled'},
+  {id:2,batch:'Batch DL-01',school:'Delhi Model School',teachers:'Sunita Rao, Vikas Kumar',topic:'Hands-On + Swiftee',trainer:'Aisha Khan',date:'2026-07-08',mode:'Online',status:'Scheduled'},
+  {id:3,batch:'Batch KA-01',school:'Greenwood Academy',teachers:'Deepa Nair',topic:'Digital Missions 1–8',trainer:'Rajan Mehta',date:'2026-06-15',mode:'Offline',status:'Completed'},
+  {id:4,batch:'Batch TN-01',school:"St. Mary's School",teachers:'Mary Joseph, Thomas Mathew',topic:'Full Platform Orientation',trainer:'Aisha Khan',date:'2026-06-22',mode:'Offline',status:'Completed'},
+  {id:5,batch:'Batch TS-01',school:'Heritage School',teachers:'Ramesh Babu',topic:'Digital Missions 1–8',trainer:'Rajan Mehta',date:'2026-07-12',mode:'Online',status:'Scheduled'},
+ ],
+ teachers:[
+  {id:1,name:'Priya Sharma',school:'Sunrise Public School',subject:'Science',mobile:'98765•••10',training:'Completed',grade:'VII'},
+  {id:2,name:'Ankit Desai',school:'Sunrise Public School',subject:'Maths',mobile:'98765•••11',training:'Completed',grade:'VI'},
+  {id:3,name:'Sunita Rao',school:'Delhi Model School',subject:'Science',mobile:'98765•••12',training:'Scheduled',grade:'VIII'},
+  {id:4,name:'Vikas Kumar',school:'Delhi Model School',subject:'Computer',mobile:'98765•••13',training:'Completed',grade:'VII'},
+  {id:5,name:'Deepa Nair',school:'Greenwood Academy',subject:'Science',mobile:'98765•••14',training:'Completed',grade:'VI'},
+  {id:6,name:'Mary Joseph',school:"St. Mary's School",subject:'Maths',mobile:'98765•••15',training:'Completed',grade:'VII'},
+  {id:7,name:'Thomas Mathew',school:"St. Mary's School",subject:'Science',mobile:'98765•••16',training:'Completed',grade:'VIII'},
+  {id:8,name:'Ramesh Babu',school:'Heritage School',subject:'Computer',mobile:'98765•••17',training:'Scheduled',grade:'VI'},
+ ],
+ missions:[
+  {id:1,name:'Mission 1: Hello AI',type:'digital',topic:'AI Basics',grade:'VI',dur:45,skills:['AI Literacy','Curiosity']},
+  {id:2,name:'Mission 2: Data Patterns',type:'digital',topic:'Data Science',grade:'VI',dur:45,skills:['Analysis','Observation']},
+  {id:3,name:'Mission 3: Robot Builder',type:'hands-on',topic:'Robotics',grade:'VI',dur:60,skills:['Robotics','Teamwork']},
+  {id:4,name:'Mission 4: Smart Sensors',type:'digital',topic:'IoT',grade:'VII',dur:45,skills:['IoT','Problem Solving']},
+  {id:5,name:'Mission 5: Circuit Lab',type:'hands-on',topic:'Electronics',grade:'VII',dur:60,skills:['Electronics','Critical Thinking']},
+  {id:6,name:'Mission 6: AI Art Studio',type:'digital',topic:'Generative AI',grade:'VII',dur:45,skills:['Creativity','AI Tools']},
+  {id:7,name:'Mission 7: Voice Bot',type:'hands-on',topic:'NLP',grade:'VIII',dur:60,skills:['NLP','Communication']},
+  {id:8,name:'Mission 8: Data Dashboard',type:'digital',topic:'Data Viz',grade:'VIII',dur:45,skills:['Visualization','Analysis']},
+ ],
+ // Schedules with Half A / Half B per day
+ schedules:[
+  {school:'Sunrise Public School',grade:'VII-A',half:'Half A',mission:'Mission 3: Robot Builder',date:'2026-06-26',time:'09:00',type:'hands-on',status:'Live',color:'g'},
+  {school:'Sunrise Public School',grade:'VII-A',half:'Half B',mission:'Mission 3: Robot Builder',date:'2026-06-26',time:'10:15',type:'hands-on',status:'Scheduled',color:'g'},
+  {school:'Sunrise Public School',grade:'VI-B',half:'Half A',mission:'Mission 2: Data Patterns',date:'2026-06-28',time:'10:00',type:'digital',status:'Scheduled',color:'b'},
+  {school:'Sunrise Public School',grade:'VI-B',half:'Half B',mission:'Mission 2: Data Patterns',date:'2026-06-28',time:'11:00',type:'digital',status:'Scheduled',color:'b'},
+  {school:'Delhi Model School',grade:'VII-A',half:'Half A',mission:'Mission 4: Smart Sensors',date:'2026-06-27',time:'09:00',type:'digital',status:'Scheduled',color:'pu'},
+  {school:'Delhi Model School',grade:'VII-A',half:'Half B',mission:'Mission 4: Smart Sensors',date:'2026-06-27',time:'10:00',type:'digital',status:'Scheduled',color:'pu'},
+  {school:'Greenwood Academy',grade:'VI-A',half:'Half A',mission:'Mission 1: Hello AI',date:'2026-06-30',time:'09:30',type:'digital',status:'Scheduled',color:'c'},
+  {school:'Greenwood Academy',grade:'VI-A',half:'Half B',mission:'Mission 1: Hello AI',date:'2026-06-30',time:'10:30',type:'digital',status:'Scheduled',color:'c'},
+  {school:"St. Mary's School",grade:'VIII-A',half:'Half A',mission:'Mission 7: Voice Bot',date:'2026-07-02',time:'10:00',type:'hands-on',status:'Scheduled',color:'a'},
+  {school:"St. Mary's School",grade:'VIII-A',half:'Half B',mission:'Mission 7: Voice Bot',date:'2026-07-02',time:'11:30',type:'hands-on',status:'Scheduled',color:'a'},
+ ],
+};
+
+const NAMES=['Aarav K','Priya R','Vivaan S','Saanvi M','Dhruv K','Riya N','Arjun J','Kavya P','Tanish S','Meera V','Rohan S','Naina K','Parth S','Vani K','Aditya M','Shruti R','Dev M','Ananya P','Raj K','Siya K','Trisha N','Pranav V','Kiara S','Mihir R','Aryan T','Sneha N','Divya P','Varun N','Rishi V','Kriti M'];
+const INITS=['AK','PR','VS','SM','DK','RN','AJ','KP','TS','MV','RS','NK','PS','VK','AM','SR','DM','AP','RK','SK','TN','PV','KS','MR','AT','SN','DP','VN','RV','KM'];
+const AVACOLS=['#1B3FA0','#7C3AED','#DB2777','#DC2626','#D97706','#059669','#0891B2','#2563EB','#7C3AED','#B45309','#0F766E','#6D28D9','#BE185D','#1D4ED8','#065F46','#9D174D','#92400E','#1E40AF','#4D7C0F','#7E22CE','#0E7490','#A21CAF','#B91C1C','#1D4ED8','#4338CA','#047857','#0369A1','#9333EA','#C2410C','#15803D'];
+const students = NAMES.map((n,i)=>({
+ id:i+1,name:n,initials:INITS[i],color:AVACOLS[i],
+ grade:'VII-A',school:'Sunrise Public School',
+ progress:[72,88,45,60,95,30,55,78,42,67,83,51,70,38,92,65,48,80,35,72,58,90,44,77,62,85,50,68,40,75][i],
+ skills:{coding:[80,90,45,65,95,35,55,82,48,70,88,55,75,40,95,68,50,84,38,75,62,92,48,80,65,88,52,72,42,78][i],robotics:[70,75,55,72,88,42,65,75,50,80,78,60,68,45,85,72,55,80,42,68,65,85,52,75,58,80,48,70,45,72][i],aiml:[75,85,50,68,90,38,60,78,45,72,85,52,72,42,90,65,52,82,40,70,60,88,46,78,62,86,50,68,40,76][i],problem:[82,88,52,70,92,40,62,80,50,75,86,58,74,46,92,70,54,82,44,72,63,90,50,80,64,88,52,72,44,78][i],teamwork:[68,72,60,75,85,48,70,72,55,78,80,65,70,50,88,75,58,78,48,70,68,82,56,76,60,82,55,72,50,74][i]},
+ sessions:[
+  {mission:'Mission 1: Hello AI',type:'digital',score:85,date:'Jun 10',done:true},
+  {mission:'Mission 2: Data Patterns',type:'digital',score:i%2===0?72:88,date:'Jun 17',done:true},
+  {mission:'Mission 3: Robot Builder',type:'hands-on',score:i%3===0?90:i%3===1?75:82,date:'Jun 26',done:i<20},
+ ]
+}));
+
+// Seat map: seatMap[positionIndex] = studentIndex (0-based)
+// positions 0-14 = perimeter, 15-29 = centre table (table 0: pos 15-17, table 1: 18-20, etc.)
+let seatMap = Array.from({length:30},(_,i)=>i);
+
+// ══ STATE ══
+let S={role:null,page:'dashboard',tab:0,session:'idle',frozen:false,editMode:false,swapSel:null,selStu:null,expandedMission:null};
+let charts={},liveTimer=null;
+
+// ══ UTILS ══
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+function bclass(st){const m={'Active':'bgg','Completed':'bgg','Scheduled':'bgb','Open':'bga','In Progress':'bgc','Resolved':'bggr','Flagged':'bgr3','Low Stock':'bga','Live':'bgg','Cancelled':'bgr3','Onboarding':'bgp','Partial':'bga','Pending':'bggr','Good':'bgg','Partial Damage':'bgr3','High':'bgr3','Medium':'bga','Low':'bgb'};return m[st]||'bggr'}
+function pc(p){return p>=60?'#10B981':p>=30?'#F59E0B':'#EF4444'}
+function ring(p,x,y,r=13){const c=2*Math.PI*r,off=c*(1-p/100);return`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${pc(p)}" stroke-width="3.5" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${x} ${y})"/>`}
+function killCharts(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});charts={}}
+function showModal(html){const d=document.createElement('div');d.className='mov';d.id='mid';d.innerHTML=`<div class="mbox fade">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d)hideModal()});document.body.appendChild(d);}
+function hideModal(){const m=$('#mid');if(m)m.remove()}
+function showToast(msg,type='g'){const t=document.createElement('div');t.style.cssText=`position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:${type==='g'?'#10B981':type==='r'?'#EF4444':'#1B3FA0'};color:white;padding:10px 22px;border-radius:99px;font-weight:600;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2);animation:fi .3s ease`;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);}
+function navigate(role,page){killCharts();if(liveTimer){clearInterval(liveTimer);liveTimer=null;}if(role!==undefined)S.role=role;if(page!==undefined)S.page=page;S.selStu=null;S.editMode=false;S.swapSel=null;render();}
+
+// ══ RENDER ══
+function render(){const app=$('#app');if(!S.role){app.innerHTML=renderLogin();return;}if(S.role==='cg')renderCG(app);else if(S.role==='school')renderSchool(app);else if(S.role==='teacher')renderTeacher(app);else if(S.role==='parent'){app.innerHTML=renderParent();}}
+
+// ══ LOGIN ══
+function renderLogin(){
+ return `<div class="lw">
+ <div class="lcard">
+  <div class="brd" style="margin-bottom:8px">
+   ${BIRD_SVG_BL}
+   <div style="margin-left:4px"><div class="brd-txt"><strong>SCAI</strong> <span>Space</span></div><div class="brd-pow">Powered by SwiftAI Academy</div></div>
+  </div>
+  <div class="tagline">Skills in the foreground.<br>Domains in the background.<br>The learner at the centre.</div>
+  <div style="font-size:17px;font-weight:700;margin-bottom:4px">Welcome back 👋</div>
+  <div style="font-size:13px;color:var(--t2);margin-bottom:20px">Choose your role to continue</div>
+  <div class="rg">
+   <div class="rc" onclick="selectRole('cg')"><span class="re">🛡️</span><div class="rn">CG Admin</div><div class="rd">Platform management</div></div>
+   <div class="rc" onclick="selectRole('school')"><span class="re">🏫</span><div class="rn">School Admin</div><div class="rd">School operations</div></div>
+   <div class="rc" onclick="selectRole('teacher')"><span class="re">👩‍🏫</span><div class="rn">Teacher</div><div class="rd">Run classroom sessions</div></div>
+   <div class="rc" onclick="selectRole('parent')"><span class="re">👪</span><div class="rn">Parent</div><div class="rd">View child's progress</div></div>
+  </div>
+  <div id="lf"></div>
+ </div></div>`;
+}
+function selectRole(r){
+ $$('.rc').forEach(c=>c.classList.remove('sel'));event.currentTarget.classList.add('sel');
+ const f=$('#lf');
+ if(r==='teacher'){f.innerHTML=`<div class="fc"><div><label class="lbl">Mobile Number</label><input class="inp" placeholder="Enter registered mobile" value="9876543210"></div><button class="btn bp bfu blg" onclick="navigate('teacher','home')">Send OTP →</button></div>`;}
+ else if(r==='parent'){f.innerHTML=`<div style="text-align:center;padding:16px;background:var(--bg);border-radius:var(--rad)"><div style="font-size:40px;margin-bottom:8px">📱</div><div style="font-weight:700;margin-bottom:4px">Scan QR Code</div><div style="font-size:12px;color:var(--t2);margin-bottom:14px">Or click below to view demo report card</div><button class="btn bp bfu" onclick="navigate('parent')">View Report Card →</button></div>`;}
+ else{const lbl={cg:'Admin Email',school:'School Email'};f.innerHTML=`<div class="fc"><div><label class="lbl">${lbl[r]}</label><input class="inp" placeholder="Email" value="${r==='cg'?'admin@convegenius.ai':'principal@sunriseschool.edu'}"></div><div><label class="lbl">Password</label><input class="inp" type="password" value="••••••••"></div><button class="btn bp bfu blg" onclick="navigate('${r}','dashboard')">Sign In →</button></div>`;}
+}
+
+// ══ CG ADMIN ══
+function renderCG(app){
+ const nav=[{id:'dashboard',ic:'📊',lb:'Dashboard'},{id:'inventory',ic:'📦',lb:'Inventory',n:2},{id:'training',ic:'🎓',lb:'Training'},{id:'registry',ic:'🏫',lb:'Registry'},{id:'analytics',ic:'📈',lb:'Analytics'},{id:'missions',ic:'🗓️',lb:'Mission Schedule'}];
+ const titles={dashboard:'Dashboard',inventory:'Inventory',training:'Training',registry:'Registry',analytics:'Analytics',missions:'Mission Schedule'};
+ app.innerHTML=`<div class="al fade">
+  <div class="sb">
+   <div class="sbl">${BIRD_SVG_WH}<div style="margin-left:6px"><div class="sbt">SCAI Space</div><div class="sbs">Powered by SwiftAI Academy</div></div></div>
+   <div class="sbn"><div class="sbs2">Main Menu</div>
+    ${nav.map(n=>`<div class="ni ${S.page===n.id?'on':''}" onclick="navigate(undefined,'${n.id}')"><span class="nic">${n.ic}</span>${n.lb}${n.n?`<span class="nbg">${n.n}</span>`:''}</div>`).join('')}
+   </div>
+   <div class="sbf"><div class="av amd" style="background:linear-gradient(135deg,#1B3FA0,#7C3AED)">CA</div><div><div class="sbu">CG Admin</div><div class="sbr">admin@convegenius.ai</div></div></div>
+  </div>
+  <div class="mn">
+   <div class="tb"><div><div class="tbt">${titles[S.page]}</div><div class="tbs">SCAI Space Platform</div></div>
+   <div class="tba">${S.page==='inventory'?'<button class="btn bp bsm" onclick="showAddInventory()">+ Add Component</button>':''}<div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1B3FA0,#7C3AED);display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700">CA</div></div></div>
+   <div class="pg" id="cgp"></div>
+  </div>
+ </div>`;
+ renderCGPage();
+}
+function renderCGPage(){
+ const p=$('#cgp');if(!p)return;
+ if(S.page==='dashboard')p.innerHTML=cgDash();
+ else if(S.page==='inventory')p.innerHTML=cgInv();
+ else if(S.page==='training')p.innerHTML=cgTrain();
+ else if(S.page==='registry')p.innerHTML=cgReg();
+ else if(S.page==='analytics')p.innerHTML=cgAnal();
+ else if(S.page==='missions')p.innerHTML=cgMiss();
+ setTimeout(initCGCharts,60);
+}
+function cgDash(){return`
+ <div class="sg"><div class="sc bl"><div class="si2 bl">🏫</div><div class="sv">5</div><div class="sl">Onboarded Schools</div><div class="sd up">↑ +1 this month</div></div>
+ <div class="sc gr"><div class="si2 gr">👩‍🎓</div><div class="sv">847</div><div class="sl">Total Students</div><div class="sd up">↑ +87 new</div></div>
+ <div class="sc am"><div class="si2 am">👩‍🏫</div><div class="sv">36</div><div class="sl">Active Teachers</div><div class="sd up">↑ +4 trained</div></div>
+ <div class="sc pu"><div class="si2 pu">🚀</div><div class="sv">234</div><div class="sl">Missions Completed</div><div class="sd up">↑ +42 this week</div></div></div>
+ <div class="g21" style="margin-bottom:18px">
+  <div class="card"><div class="ch"><div class="ct">Missions Completed by School</div><span class="badge bgb">This Month</span></div><canvas id="chs" height="160"></canvas></div>
+  <div class="card"><div class="ch"><div class="ct">Mission Types</div></div><canvas id="cht" height="160"></canvas></div>
+ </div>
+ <div class="g2">
+  <div class="card"><div class="ch"><div class="ct">Recent Activity</div><span class="ld"></span></div>
+   ${[{t:'✅ Mission 3 completed — Sunrise Public School, VII-A',d:'10 mins ago',c:'#10B981'},{t:'🎓 Training Batch KA-01 marked Completed',d:'2 hrs ago',c:'#1B3FA0'},{t:'🎫 New ticket TKT-004 raised — Heritage School',d:'3 hrs ago',c:'#F59E0B'},{t:'🏫 Heritage School onboarded successfully',d:'Yesterday',c:'#06B6D4'},{t:'📦 Inventory shipped to Delhi Model School',d:'2 days ago',c:'#8B5CF6'}].map(a=>`<div class="tl2"><div class="tl2-dot" style="background:${a.c}"></div><div><div style="font-size:13px">${a.t}</div><div style="font-size:11px;color:var(--t2);margin-top:2px">${a.d}</div></div></div>`).join('')}
+  </div>
+  <div class="card"><div class="ch"><div class="ct">School Skills Progress</div></div>
+   ${DATA.schools.map(s=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:600">${s.name.split(' ').slice(0,2).join(' ')}</span><span style="font-size:12px;color:var(--t2)">${s.score}%</span></div><div class="pb"><div class="pf ${s.score>=75?'g':s.score>=50?'a':'p'}" style="width:${s.score}%"></div></div></div>`).join('')}
+  </div>
+ </div>`}
+
+function cgInv(){return`
+ <div class="tabs"><div class="tab ${S.tab===0?'on':''}" onclick="S.tab=0;renderCGPage()">Components</div><div class="tab ${S.tab===1?'on':''}" onclick="S.tab=1;renderCGPage()">Tickets <span class="nbg" style="margin-left:5px">2</span></div></div>
+ ${S.tab===0?`<div class="fb"><select class="fsel"><option>All Schools</option>${DATA.schools.map(s=>`<option>${s.name}</option>`).join('')}</select><select class="fsel"><option>All Categories</option><option>Microcontroller</option><option>Robotics</option><option>Sensors</option><option>Components</option><option>Hardware</option></select><select class="fsel"><option>All Statuses</option><option>Active</option><option>Flagged</option><option>Low Stock</option></select><div class="siwrap"><span class="sico">🔍</span><input class="sinp" placeholder="Search..."></div></div>
+ <div class="card"><div class="tw"><table><tr><th>Component</th><th>SKU</th><th>Category</th><th>School</th><th>Shipped</th><th>Received</th><th>Condition</th><th>Status</th><th></th></tr>
+ ${DATA.inventory.map(i=>`<tr><td><div style="font-weight:600">${i.name}</div></td><td><code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${i.sku}</code></td><td>${i.cat}</td><td style="font-size:12px;color:var(--t2)">${i.school}</td><td>${i.shipped}</td><td>${i.recv}${i.recv<i.shipped?`<span style="color:var(--r);font-size:11px;margin-left:3px">−${i.shipped-i.recv}</span>`:''}</td><td><span class="badge ${bclass(i.cond)}">${i.cond}</span></td><td><span class="badge ${bclass(i.status)}">${i.status}</span></td><td><button class="btn bs bsm">Edit</button></td></tr>`).join('')}
+ </table></div></div>`:`<div class="card"><div class="tw"><table><tr><th>Ticket ID</th><th>School</th><th>Component</th><th>Type</th><th>Urgency</th><th>Status</th><th>Date</th><th></th></tr>
+ ${DATA.tickets.map(t=>`<tr><td><span style="font-weight:700;color:var(--p)">${t.id}</span></td><td style="font-size:12px">${t.school}</td><td>${t.component} ×${t.qty}</td><td>${t.type}</td><td><span class="badge ${bclass(t.urgency)}">${t.urgency}</span></td><td><span class="badge ${bclass(t.status)}">${t.status}</span></td><td style="font-size:12px;color:var(--t2)">${t.date}</td><td>${t.status!=='Resolved'?`<button class="btn bg2 bsm" onclick="showToast('Ticket ${t.id} resolved!','g')">Resolve</button>`:''}</td></tr>`).join('')}
+ </table></div></div>`}`}
+
+function cgTrain(){return`
+ <div class="alert ali">📅 3 training sessions scheduled in July. Ensure trainers are confirmed 5 days before.</div>
+ <div class="g21" style="margin-bottom:18px">
+  <div class="card"><div class="ch"><div class="ct">All Training Batches</div><button class="btn bp bsm" onclick="showAddTraining()">+ Create Batch</button></div>
+  <div class="tw"><table><tr><th>Batch</th><th>School</th><th>Topic</th><th>Trainer</th><th>Date</th><th>Mode</th><th>Status</th></tr>
+  ${DATA.trainings.map(t=>`<tr><td><div style="font-weight:700">${t.batch}</div><div style="font-size:11px;color:var(--t2)">${t.teachers}</div></td><td style="font-size:12px">${t.school}</td><td style="font-size:12px">${t.topic}</td><td>${t.trainer}</td><td>${t.date}</td><td><span class="chip">${t.mode==='Online'?'💻':'🏢'} ${t.mode}</span></td><td><span class="badge ${bclass(t.status)}">${t.status}</span></td></tr>`).join('')}
+  </table></div></div>
+  <div class="card"><div class="ct" style="margin-bottom:12px">July 2026</div>
+  ${['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<span style="display:inline-block;width:30px;text-align:center;font-size:10px;font-weight:700;color:var(--t2)">${d}</span>`).join('')}
+  <div style="margin-top:5px">${Array.from({length:31},(_,i)=>{const d=i+1,marked=[5,8,12].includes(d);return`<span style="display:inline-block;width:30px;height:30px;border-radius:50%;text-align:center;line-height:30px;font-size:12px;font-weight:600;cursor:pointer;${marked?'background:var(--p);color:white':''}">${d}</span>`}).join('')}</div>
+  <div class="divider"></div>
+  <div style="font-size:12px;color:var(--t2)">🟦 Jul 5 — Batch MH-01 (Mumbai)<br>🟦 Jul 8 — Batch DL-01 (Delhi)<br>🟦 Jul 12 — Batch TS-01 (Hyderabad)</div></div>
+ </div>`}
+
+function cgReg(){const tabs=['Schools','Teachers','Students'];return`
+ <div class="tabs">${tabs.map((t,i)=>`<div class="tab ${S.tab===i?'on':''}" onclick="S.tab=${i};renderCGPage()">${t}</div>`).join('')}</div>
+ ${S.tab===0?`<div class="g2">${DATA.schools.map(s=>`<div class="card" style="display:flex;gap:12px"><div class="av alg" style="background:linear-gradient(135deg,#1B3FA0,#06B6D4)">${s.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${s.name}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">📍 ${s.city}, ${s.state} · ${s.grade}</div><div style="display:flex;gap:14px;margin-top:9px">${[['students','Students'],['teachers','Teachers'],['missions','Missions']].map(([k,lb])=>`<div><div style="font-size:18px;font-weight:800">${s[k]}</div><div style="font-size:10px;color:var(--t2)">${lb}</div></div>`).join('')}</div><div style="margin-top:8px;display:flex;gap:6px"><span class="badge ${bclass(s.status)}">${s.status}</span><span class="badge ${bclass(s.setup)}">Setup: ${s.setup}</span></div></div></div>`).join('')}</div>`:
+ S.tab===1?`<div class="card"><div class="tw"><table><tr><th>Name</th><th>School</th><th>Subject</th><th>Grade</th><th>Mobile</th><th>Training</th></tr>${DATA.teachers.map(t=>`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="av asm" style="background:linear-gradient(135deg,#1B3FA0,#7C3AED)">${t.name.split(' ').map(w=>w[0]).join('')}</div><span style="font-weight:600">${t.name}</span></div></td><td style="font-size:12px;color:var(--t2)">${t.school}</td><td>${t.subject}</td><td>${t.grade}</td><td style="font-size:12px;font-family:monospace">${t.mobile}</td><td><span class="badge ${bclass(t.training)}">${t.training}</span></td></tr>`).join('')}</table></div></div>`:
+ `<div class="g3">${DATA.schools.map(s=>`<div class="sc cy"><div class="si2 cy">👩‍🎓</div><div class="sv">${s.students}</div><div class="sl">${s.name.split(' ').slice(0,2).join(' ')}</div><div style="font-size:11px;color:var(--t2);margin-top:4px">${s.city} · ${s.grade}</div></div>`).join('')}</div>`}`}
+
+function cgAnal(){return`
+ <div class="fb" style="margin-bottom:18px"><select class="fsel"><option>All Schools</option>${DATA.schools.map(s=>`<option>${s.name}</option>`).join('')}</select><select class="fsel"><option>All Grades</option><option>Grade VI</option><option>Grade VII</option><option>Grade VIII</option></select><select class="fsel"><option>All Missions</option>${DATA.missions.map(m=>`<option>${m.name}</option>`).join('')}</select></div>
+ <div class="sg" style="margin-bottom:18px"><div class="sc bl"><div class="si2 bl">⏱️</div><div class="sv">38<span style="font-size:16px">min</span></div><div class="sl">Avg Session Duration</div></div><div class="sc gr"><div class="si2 gr">✅</div><div class="sv">76%</div><div class="sl">Avg Completion Rate</div></div><div class="sc am"><div class="si2 am">🤖</div><div class="sv">1,240</div><div class="sl">Swiftee Interactions</div></div><div class="sc pu"><div class="si2 pu">🏆</div><div class="sv">142</div><div class="sl">Skills Badges Earned</div></div></div>
+ <div class="g21" style="margin-bottom:18px"><div class="card"><div class="ch"><div class="ct">Mission Completion Rate</div></div><canvas id="chm" height="180"></canvas></div><div class="card"><div class="ch"><div class="ct">Skills Distribution</div></div><canvas id="chsk" height="180"></canvas></div></div>
+ <div class="card"><div class="ch"><div class="ct">Student Engagement Heatmap</div><div style="font-size:12px;color:var(--t2)">Avg interactions per student per mission</div></div>
+  <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px">${DATA.missions.map(m=>`<div style="text-align:center"><div style="font-size:9px;color:var(--t2);margin-bottom:3px">${m.name.split(':')[0]}</div>${DATA.schools.map(s=>{const v=40+Math.floor(s.score*0.6);const op=(v/100).toFixed(2);return`<div style="height:30px;background:rgba(27,63,160,${op});border-radius:4px;margin-bottom:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:${parseFloat(op)>0.45?'white':'var(--t2)'}">${v}</div>`}).join('')}</div>`).join('')}</div>
+  <div style="display:flex;align-items:center;gap:5px;margin-top:9px;font-size:11px;color:var(--t2)">Low <div style="display:flex;gap:2px">${[.1,.2,.3,.4,.5,.6,.7,.8,.9,1].map(v=>`<div style="width:20px;height:7px;background:rgba(27,63,160,${v});border-radius:2px"></div>`).join('')}</div> High</div></div>`}
+
+function cgMiss(){
+ const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+ const evts={'26':[{t:'Robot Builder — Sunrise ×2',c:'g'}],'27':[{t:'Smart Sensors — Delhi ×2',c:'pu'}],'28':[{t:'Data Patterns — Sunrise ×2',c:'b'}],'30':[{t:'Hello AI — Greenwood ×2',c:'c'}]};
+ let cells='';const fd=1;for(let i=0;i<fd;i++)cells+=`<div class="cald oth"><div class="caldn">${30-fd+1+i}</div></div>`;
+ for(let d=1;d<=30;d++){const es=(evts[String(d)]||[]);cells+=`<div class="cald${d===26?' today':''}"><div class="caldn">${d}</div>${es.map(e=>`<div class="cev ${e.c}">${e.t}</div>`).join('')}</div>`;}
+ for(let i=1;i<=7;i++)cells+=`<div class="cald oth"><div class="caldn">${i}</div></div>`;
+ return`<div class="g21"><div class="card"><div class="ch"><div class="ct">June 2026 — All Schools</div><div style="display:flex;gap:8px"><button class="btn bs bsm">← Prev</button><button class="btn bs bsm">Next →</button></div></div><div class="cal">${days.map(d=>`<div class="calh">${d}</div>`).join('')}${cells}</div></div>
+ <div class="card"><div class="ch"><div class="ct">Upcoming Sessions</div><span class="ld"></span></div>
+  ${DATA.schedules.map(s=>`<div style="padding:9px 0;border-bottom:1px solid var(--br)"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-weight:600;font-size:13px">${s.mission}</div><div style="font-size:11px;color:var(--t2);margin-top:1px">${s.school} · ${s.grade}</div></div><span class="badge ${bclass(s.status)}">${s.status}</span></div><div style="font-size:11px;color:var(--t2);margin-top:4px;display:flex;gap:6px;align-items:center">📅 ${s.date} ${s.time} <span class="${s.half==='Half A'?'half-a':'half-b'}">${s.half}</span></div></div>`).join('')}
+ </div></div>`}
+
+// ══ SCHOOL MANAGEMENT ══
+function renderSchool(app){
+ const nav=[{id:'dashboard',ic:'📊',lb:'Dashboard'},{id:'schedule',ic:'🗓️',lb:'Lab Schedule'},{id:'tickets',ic:'🎫',lb:'Inventory Tickets'},{id:'skills',ic:'📈',lb:'Skills & Leaderboard'}];
+ const titles={dashboard:'Dashboard',schedule:'Lab Schedule',tickets:'Inventory Tickets',skills:'Skills & Leaderboard'};
+ app.innerHTML=`<div class="al fade">
+  <div class="sb">
+   <div class="sbl">${BIRD_SVG_WH}<div style="margin-left:6px"><div class="sbt">Sunrise Public</div><div class="sbs">School Admin</div></div></div>
+   <div class="sbn"><div class="sbs2">School Menu</div>${nav.map(n=>`<div class="ni ${S.page===n.id?'on':''}" onclick="navigate(undefined,'${n.id}')"><span class="nic">${n.ic}</span>${n.lb}</div>`).join('')}</div>
+   <div class="sbf"><div class="av amd" style="background:linear-gradient(135deg,#7C3AED,#06B6D4)">SM</div><div><div class="sbu">School Admin</div><div class="sbr">Sunrise Public School</div></div></div>
+  </div>
+  <div class="mn">
+   <div class="tb"><div><div class="tbt">${titles[S.page]}</div><div class="tbs">Sunrise Public School</div></div>
+   <div class="tba">${S.page==='schedule'?'<button class="btn bp bsm" onclick="showScheduleMission()">+ Schedule Session</button>':''}${S.page==='tickets'?'<button class="btn bam bsm" onclick="showRaiseTicket()">+ Raise Ticket</button>':''}</div></div>
+   <div class="pg" id="schp"></div>
+  </div>
+ </div>`;
+ renderSchoolPage();
+}
+function renderSchoolPage(){
+ const p=$('#schp');if(!p)return;
+ if(S.page==='dashboard')p.innerHTML=schDash();
+ else if(S.page==='schedule')p.innerHTML=schSched();
+ else if(S.page==='tickets')p.innerHTML=schTix();
+ else if(S.page==='skills')p.innerHTML=schSkills();
+ setTimeout(initSchoolCharts,60);
+}
+
+function schDash(){return`
+ <div class="alert alg">📅 Today: <strong>Mission 3: Robot Builder</strong> — VII-A at 09:00 (Half A) is <strong>Live now</strong>. <span class="ld"></span></div>
+ <div class="sg"><div class="sc gr"><div class="si2 gr">👩‍🎓</div><div class="sv">187</div><div class="sl">Total Students</div></div><div class="sc bl"><div class="si2 bl">👩‍🏫</div><div class="sv">8</div><div class="sl">Teachers</div></div><div class="sc am"><div class="si2 am">🚀</div><div class="sv">12</div><div class="sl">Missions Done</div></div><div class="sc pu"><div class="si2 pu">🏆</div><div class="sv">84%</div><div class="sl">Avg Skills Score</div></div></div>
+ <div class="g2" style="margin-bottom:18px">
+  <div class="card"><div class="ch"><div class="ct">Today's Sessions</div><span class="ld"></span></div>
+   ${DATA.schedules.filter(s=>s.school==='Sunrise Public School'&&s.date==='2026-06-26').map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--br)"><div><div style="display:flex;align-items:center;gap:7px"><span style="font-weight:700;font-size:13px">${s.mission}</span><span class="${s.half==='Half A'?'half-a':'half-b'}">${s.half}</span></div><div style="font-size:11px;color:var(--t2);margin-top:2px">⏰ ${s.time} · Grade ${s.grade} · ${s.type==='digital'?'💻 Digital':'🔧 Hands-on'}</div></div><span class="badge ${bclass(s.status)}">${s.status}</span></div>`).join('')}
+  </div>
+  <div class="card"><div class="ch"><div class="ct">Grade-wise Progress</div></div>
+   ${[{g:'Grade VI',p:72},{g:'Grade VII',p:84},{g:'Grade VIII',p:78}].map(gr=>`<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600">${gr.g}</span><span style="font-size:12px;color:var(--t2)">${gr.p}%</span></div><div class="pb"><div class="pf g" style="width:${gr.p}%"></div></div></div>`).join('')}
+  </div>
+ </div>`}
+
+function schSched(){
+ const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+ // Build event map per day: show Half A + Half B
+ const evMap={};
+ DATA.schedules.filter(s=>s.school==='Sunrise Public School').forEach(s=>{
+  const d=parseInt(s.date.split('-')[2]);
+  if(!evMap[d])evMap[d]=[];
+  evMap[d].push(s);
+ });
+ let cells='';const fd=1;
+ for(let i=0;i<fd;i++)cells+=`<div class="cald oth"><div class="caldn">${30-fd+1+i}</div></div>`;
+ for(let d=1;d<=30;d++){
+  const es=evMap[d]||[];
+  cells+=`<div class="cald${d===26?' today':''}" style="cursor:pointer" onclick="showDayDetail(${d})"><div class="caldn">${d}</div>${es.map(e=>`<div class="cev ${e.color}" title="${e.half}">${e.half==='Half A'?'A':'B'}: ${e.mission.split(':')[0]}</div>`).join('')}</div>`;
+ }
+ for(let i=1;i<=7;i++)cells+=`<div class="cald oth"><div class="caldn">${i}</div></div>`;
+
+ const sunrise=DATA.schedules.filter(s=>s.school==='Sunrise Public School');
+ const byDate={};sunrise.forEach(s=>{if(!byDate[s.date])byDate[s.date]=[];byDate[s.date].push(s);});
+
+ return`<div class="g21">
+  <div class="card"><div class="ch"><div class="ct">June 2026 — Scheduled Sessions</div><div style="display:flex;gap:7px"><button class="btn bs bsm">← May</button><button class="btn bs bsm">July →</button></div></div>
+   <div class="cal">${days.map(d=>`<div class="calh">${d}</div>`).join('')}${cells}</div>
+   <div style="margin-top:12px;display:flex;gap:10px;font-size:11px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:5px"><div style="width:12px;height:8px;background:var(--p);border-radius:3px"></div>Half A session</div><div style="display:flex;align-items:center;gap:5px"><div style="width:12px;height:8px;background:var(--g);border-radius:3px"></div>Hands-on</div><div style="display:flex;align-items:center;gap:5px"><div style="width:12px;height:8px;background:var(--cy);border-radius:3px"></div>Digital</div></div>
+  </div>
+  <div>
+   <div style="font-weight:700;font-size:14px;margin-bottom:12px">Scheduled Sessions</div>
+   ${Object.keys(byDate).sort().map(date=>`
+   <div style="margin-bottom:14px">
+    <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">${date}${date==='2026-06-26'?' · TODAY':''}</div>
+    ${byDate[date].map(s=>`<div class="card" style="padding:12px;margin-bottom:7px;border-left:3px solid ${s.half==='Half A'?'#1B3FA0':'#8B5CF6'}">
+     <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:7px"><span class="${s.half==='Half A'?'half-a':'half-b'}">${s.half}</span><span style="font-weight:700;font-size:12px">${s.mission}</span></div>
+      <span class="badge ${bclass(s.status)}">${s.status}</span>
+     </div>
+     <div style="font-size:11px;color:var(--t2);margin-top:5px">⏰ ${s.time} · 👥 ${s.grade} (15 students) · ${s.type==='digital'?'💻 Digital':'🔧 Hands-on'}</div>
+     <div style="margin-top:8px;display:flex;gap:6px"><button class="btn bs bsm" onclick="showEditSession('${s.half}','${s.date}')">✏️ Edit</button>${s.status!=='Live'?`<button class="btn br2 bsm">Cancel</button>`:''}</div>
+    </div>`).join('')}
+   </div>`).join('')}
+  </div>
+ </div>`}
+
+function schTix(){return`
+ <div class="card"><div class="ch"><div class="ct">My Tickets</div><span class="badge bga">2 Open</span></div>
+  <div class="tw"><table><tr><th>Ticket ID</th><th>Component</th><th>Type</th><th>Urgency</th><th>Description</th><th>Status</th><th>Date</th></tr>
+  ${DATA.tickets.filter(t=>t.school==='Sunrise Public School').map(t=>`<tr><td><span style="font-weight:700;color:var(--p)">${t.id}</span></td><td>${t.component} ×${t.qty}</td><td>${t.type}</td><td><span class="badge ${bclass(t.urgency)}">${t.urgency}</span></td><td style="max-width:200px;font-size:12px;color:var(--t2)">${t.desc}</td><td><span class="badge ${bclass(t.status)}">${t.status}</span></td><td style="font-size:12px">${t.date}</td></tr>`).join('')}
+  </table></div>
+ </div>`}
+
+function schSkills(){return`
+ <div class="g2" style="margin-bottom:18px">
+  <div class="card"><div class="ch"><div class="ct">Skills by Grade</div></div><canvas id="chg" height="180"></canvas></div>
+  <div class="card"><div class="ch"><div class="ct">Mission Completion</div></div><canvas id="chmc" height="180"></canvas></div>
+ </div>
+ <div class="g21">
+  <div class="card"><div class="ch"><div class="ct">Classroom Breakdown</div></div>
+   <div class="tw"><table><tr><th>Class</th><th>Students</th><th>Missions</th><th>Avg Score</th><th>Top Skill</th><th>Progress</th></tr>
+   ${[{c:'VI-A',n:30,m:10,s:79,t:'AI Literacy'},{c:'VI-B',n:28,m:8,s:72,t:'Robotics'},{c:'VII-A',n:30,m:12,s:86,t:'Problem Solving'},{c:'VII-B',n:29,m:11,s:81,t:'Data Analysis'},{c:'VIII-A',n:30,m:9,s:75,t:'Circuit Design'}].map(r=>`<tr><td><span style="font-weight:700">${r.c}</span></td><td>${r.n}</td><td>${r.m}</td><td><span style="color:${r.s>=80?'var(--g)':'var(--am)'};font-weight:700">${r.s}%</span></td><td><span class="chip">${r.t}</span></td><td style="width:90px"><div class="pb"><div class="pf ${r.s>=80?'g':'a'}" style="width:${r.s}%"></div></div></td></tr>`).join('')}
+   </table></div>
+  </div>
+  <div class="card"><div class="ch"><div class="ct">🏆 School Leaderboard</div><span style="font-size:11px;color:var(--t2)">Updated weekly</span></div>
+   ${[...DATA.schools].sort((a,b)=>b.score-a.score).map((s,i)=>`<div class="lbi"><div class="lbr ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${s.name.split(' ').slice(0,2).join(' ')}</div><div style="font-size:11px;color:var(--t2)">${s.city} · ${s.missions} missions</div></div><div style="text-align:right"><div style="font-weight:800;color:${i===0?'var(--am)':'var(--p)'}">${s.score}%</div><div style="font-size:10px;color:var(--t2)">avg score</div></div></div>`).join('')}
+  </div>
+ </div>`}
+
+// ══ TEACHER ══
+function renderTeacher(app){
+ const tabs=[{id:'home',ic:'🏠',lb:'Home'},{id:'classroom',ic:'🗺️',lb:'Classroom'},{id:'history',ic:'📋',lb:'History'},{id:'prompts',ic:'💡',lb:'Prompts'}];
+ const titles={home:'Good Morning, Priya! 👋',classroom:S.session==='active'?(S.editMode?'✏️ Edit Seating Plan':'🔴 Live Session'):'Classroom Preview',history:'Session History',prompts:'Facilitator Guide'};
+ app.innerHTML=`<div style="display:flex;align-items:flex-start;justify-content:center;min-height:100vh;background:#CBD5E1">
+  <div class="tl fade">
+   <div class="ttop">
+    <div style="display:flex;align-items:center;gap:10px">
+     ${BIRD_SVG_WH}
+     <div><div style="font-size:15px;font-weight:800">SCAI Space</div><div style="font-size:11px;opacity:.7">${titles[S.page]||''}</div></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+     ${S.page==='classroom'&&S.session==='active'&&!S.editMode?`<button class="btn br2 bsm" onclick="endSession()">End Session</button>`:''}
+     ${S.page==='classroom'&&S.editMode?`<button class="btn bg2 bsm" onclick="freezeSeat()">🔒 Freeze Plan</button>`:''}
+     <div style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">PS</div>
+    </div>
+   </div>
+   <div class="tpg" id="tp"></div>
+   <div class="tbot">${tabs.map(t=>`<div class="tni ${S.page===t.id?'on':''}" onclick="navigate(undefined,'${t.id}')"><div class="ico">${t.ic}</div><div class="lbl">${t.lb}</div></div>`).join('')}</div>
+  </div>
+ </div>`;
+ renderTeacherPage();
+}
+function renderTeacherPage(){
+ const p=$('#tp');if(!p)return;
+ if(S.page==='home')p.innerHTML=tHome();
+ else if(S.page==='classroom')p.innerHTML=tClassroom();
+ else if(S.page==='history')p.innerHTML=tHistory();
+ else if(S.page==='prompts')p.innerHTML=tPrompts();
+ if(S.page==='classroom'&&S.session==='active'&&!S.editMode)startLive();
+}
+
+function tHome(){return`
+ <div class="mc" style="margin-bottom:13px">
+  <div class="mcn">Today · Jun 26, 2026</div>
+  <div class="mct">Mission 3: Robot Builder</div>
+  <div class="mcm"><span>🔧 Hands-on</span><span>⏱ 60 min</span><span>👥 Grade VII-A</span></div>
+  <div style="margin-top:13px;display:flex;gap:8px">
+   <button class="btn bg2 blg" style="flex:1" onclick="S.page='classroom';S.session='active';S.editMode=false;S.frozen=false;renderTeacher($('#app'))">▶ Start Session</button>
+   <button class="btn bs bsm" onclick="navigate(undefined,'classroom')">Preview</button>
+  </div>
+ </div>
+ <div class="card" style="margin-bottom:11px"><div class="ch"><div class="ct">Mission Overview</div></div>
+  <div style="font-size:13px;color:var(--t2);margin-bottom:10px">Build an obstacle-avoidance robot using Arduino, ultrasonic sensor and servo motors. Swiftee guides group discussions at centre tables.</div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="chip">🤖 Robotics</span><span class="chip">👥 Teamwork</span><span class="chip">⚡ Electronics</span></div>
+ </div>
+ <div class="card" style="margin-bottom:11px"><div class="ch"><div class="ct">Today's Schedule</div></div>
+  ${DATA.schedules.filter(s=>s.school==='Sunrise Public School'&&s.date==='2026-06-26').map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--br)"><div style="display:flex;align-items:center;gap:7px"><span class="${s.half==='Half A'?'half-a':'half-b'}">${s.half}</span><div><div style="font-size:13px;font-weight:600">${s.mission}</div><div style="font-size:11px;color:var(--t2)">⏰ ${s.time} · 15 students</div></div></div><span class="badge ${bclass(s.status)}">${s.status}</span></div>`).join('')}
+ </div>
+ <div class="card"><div class="ch"><div class="ct">Prep Checklist</div></div>
+  ${['Chromebooks charged & logged in','Activity cards on tables','Arduino kits distributed','Swiftee URL loaded on centre CBs','Seating plan reviewed'].map((it,i)=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--br);cursor:pointer"><input type="checkbox" ${i<2?'checked':''} style="width:16px;height:16px;accent-color:var(--p)"><span style="font-size:13px">${it}</span></label>`).join('')}
+ </div>`}
+
+// ── CLASSROOM MAP (with edit/swap seating) ──
+function tClassroom(){
+ // Fixed positions
+ const perimPos=[
+  {x:85,y:52},{x:160,y:52},{x:235,y:52},{x:310,y:52},{x:385,y:52}, // top
+  {x:460,y:52},{x:535,y:52},                                         // top-right
+  {x:590,y:130},{x:590,y:210},                                       // right
+  {x:535,y:330},{x:460,y:330},{x:385,y:330},{x:310,y:330},{x:235,y:330},{x:160,y:330} // bottom
+ ];
+ const tables=[
+  {cx:165,cy:185,idx:[15,16,17]},{cx:300,cy:185,idx:[18,19,20]},{cx:435,cy:185,idx:[21,22,23]},
+  {cx:220,cy:285,idx:[24,25,26]},{cx:380,cy:285,idx:[27,28,29]}
+ ];
+ const C=2*Math.PI*13;
+
+ function node(posIdx,stuIdx,x,y,isPerim){
+  const stu=students[stuIdx];
+  const p=S.session==='active'?stu.progress:0;
+  const col=pc(p),off=(C*(1-p/100)).toFixed(1);
+  const isSelected=S.swapSel===posIdx;
+  const ringColor=isSelected?'#F59E0B':col;
+  const ringWidth=isSelected?'4':'3.5';
+  const bgStroke=isSelected?'#F59E0B':'#E2E8F0';
+  const onclick=S.editMode?`selectSwap(${posIdx})`:`openStudentPanel(${stuIdx+1})`;
+  return`<g class="stu-node${isSelected?' sel-swap':''}" data-pos="${posIdx}" onclick="${onclick}" style="cursor:${S.editMode?'grab':'pointer'}">
+   <circle cx="${x}" cy="${y}" r="17" fill="white" stroke="${bgStroke}" stroke-width="${isSelected?2.5:1.5}"/>
+   <circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${ringColor}" stroke-width="${ringWidth}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${x} ${y})"/>
+   <circle cx="${x}" cy="${y}" r="9" fill="${stu.color}"/>
+   <text x="${x}" y="${y+3}" text-anchor="middle" font-size="6" font-weight="700" fill="white" font-family="Inter,sans-serif">${stu.initials}</text>
+   <circle cx="${x+11}" cy="${y-11}" r="4" fill="${isPerim?'#1B3FA0':'#10B981'}" stroke="white" stroke-width="1"/>
+  </g>`;
+ }
+
+ let svg='';
+ svg+=`<rect x="14" y="14" width="616" height="356" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>`;
+ svg+=`<rect x="622" y="166" width="8" height="52" rx="3" fill="#94A3B8"/><path d="M622 166 Q606 192 622 218" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3,2"/>`;
+ svg+=`<text x="322" y="29" text-anchor="middle" font-size="9" fill="#94A3B8" font-weight="600" font-family="Inter,sans-serif">PERIMETER · DIGITAL STATIONS (Half A — 15 students)</text>`;
+ if(S.editMode)svg+=`<text x="322" y="200" text-anchor="middle" font-size="9" fill="#F59E0B" font-weight="700" font-family="Inter,sans-serif">✏️ TAP TWO STUDENTS TO SWAP THEIR SEATS</text>`;
+
+ tables.forEach((t,ti)=>{
+  svg+=`<circle cx="${t.cx}" cy="${t.cy}" r="42" fill="${S.session==='active'?'#F0FDF4':'#F8FAFC'}" stroke="${S.editMode?'#FCD34D':S.session==='active'?'#A7F3D0':'#E2E8F0'}" stroke-width="1.5" stroke-dasharray="5,3"/>`;
+  svg+=`<text x="${t.cx}" y="${t.cy+4}" text-anchor="middle" font-size="8" fill="#065F46" font-weight="600" font-family="Inter,sans-serif">T${ti+1}</text>`;
+  const angles=[-90,30,150];
+  t.idx.forEach((posIdx,ai)=>{
+   const stuIdx=seatMap[posIdx];
+   const ang=angles[ai]*Math.PI/180;
+   const sx=t.cx+Math.cos(ang)*39,sy=t.cy+Math.sin(ang)*39;
+   svg+=node(posIdx,stuIdx,sx,sy,false);
+  });
+ });
+ perimPos.forEach((pos,i)=>{
+  svg+=node(i,seatMap[i],pos.x,pos.y,true);
+ });
+
+ const activeCount=S.session==='active'?students.filter(s=>s.progress>50).length:0;
+ const avgProg=S.session==='active'?Math.round(students.reduce((a,s)=>a+s.progress,0)/students.length):0;
+
+ return`
+ ${S.session==='active'&&!S.editMode?`<div class="alert alg" style="margin-bottom:10px"><span class="ld"></span>&nbsp;<strong>Session Live</strong> · ${activeCount}/30 active · Avg ${avgProg}%</div>`:''}
+ ${S.session!=='active'?`<div class="alert ali" style="margin-bottom:10px">Session not started. Go to Home tab to start, or edit the seating plan below.</div>`:''}
+ ${S.editMode?`<div class="alert alw" style="margin-bottom:10px">✏️ <strong>Edit Mode</strong> — Tap a student, then tap another to swap their seats. Tap the same student again to deselect.</div>`:''}
+ <div class="mapwrap" style="margin-bottom:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+   <div style="font-weight:700;font-size:13px">Classroom — VII-A (30 students)</div>
+   <div style="display:flex;gap:7px">
+    ${!S.frozen&&!S.editMode?`<button class="btn bs bsm" onclick="S.editMode=true;S.swapSel=null;renderTeacher($('#app'))">✏️ Edit Seating</button>`:''}
+    ${S.editMode?`<button class="btn bs bsm" onclick="S.editMode=false;S.swapSel=null;renderTeacher($('#app'))">✕ Cancel</button>`:''}
+    ${S.frozen&&!S.editMode?`<span class="badge bgg">🔒 Plan Frozen</span>`:''}
+   </div>
+  </div>
+  <div class="mapleg">
+   <div class="legit"><div class="legdot" style="background:#1B3FA0"></div>Perimeter (Digital · Half A)</div>
+   <div class="legit"><div class="legdot" style="background:#10B981"></div>Centre Tables (Hands-on · Half B)</div>
+   ${S.session==='active'?`<div class="legit"><div class="legdot" style="background:#10B981;border:2px solid white;box-shadow:0 0 0 1px #10B981"></div>60–100%</div><div class="legit"><div class="legdot" style="background:#F59E0B"></div>30–59%</div><div class="legit"><div class="legdot" style="background:#EF4444"></div>0–29%</div>`:''}
+  </div>
+  <svg id="classmap" viewBox="0 0 644 384" style="width:100%;border-radius:8px;border:1px solid var(--br);background:#fff">${svg}</svg>
+ </div>
+ ${S.session==='active'&&!S.editMode?`<button class="btn bp bfu" style="margin-bottom:8px" onclick="showPromptDrawer()">💡 Facilitator Prompts</button>`:''}
+ ${!S.session==='active'&&!S.editMode&&!S.frozen?'':''}`;
+}
+
+// ── TEACHER HISTORY (grouped by week → date → 2 missions → expandable student list) ──
+function tHistory(){
+ const histData=[
+  {week:'Week of Jun 23–29, 2026',days:[
+   {date:'Jun 26, 2026 (Friday)',tag:'TODAY',sessions:[
+    {id:'m3a',mission:'Mission 3: Robot Builder',grade:'VII-A',half:'Half A',type:'hands-on',status:'Live',avg:76,submitted:12,total:15},
+    {id:'m3b',mission:'Mission 3: Robot Builder',grade:'VII-A',half:'Half B',type:'hands-on',status:'Scheduled',avg:0,submitted:0,total:15},
+   ]},
+  ]},
+  {week:'Week of Jun 16–22, 2026',days:[
+   {date:'Jun 17, 2026 (Tuesday)',tag:'',sessions:[
+    {id:'m2a',mission:'Mission 2: Data Patterns',grade:'VII-A',half:'Half A',type:'digital',status:'Completed',avg:80,submitted:15,total:15},
+    {id:'m2b',mission:'Mission 2: Data Patterns',grade:'VII-A',half:'Half B',type:'digital',status:'Completed',avg:77,submitted:15,total:15},
+   ]},
+  ]},
+  {week:'Week of Jun 9–15, 2026',days:[
+   {date:'Jun 10, 2026 (Tuesday)',tag:'',sessions:[
+    {id:'m1a',mission:'Mission 1: Hello AI',grade:'VII-A',half:'Half A',type:'digital',status:'Completed',avg:85,submitted:15,total:15},
+    {id:'m1b',mission:'Mission 1: Hello AI',grade:'VII-A',half:'Half B',type:'digital',status:'Completed',avg:82,submitted:14,total:15},
+   ]},
+  ]},
+ ];
+
+ return`<div id="hist-content">
+ ${histData.map(wk=>`
+ <div class="wk-grp">
+  <div class="wk-hd">${wk.week}</div>
+  ${wk.days.map(day=>`
+  <div class="day-grp">
+   <div class="day-hd">${day.date} ${day.tag?`<span class="badge bgg" style="font-size:10px">${day.tag}</span>`:''}</div>
+   ${day.sessions.map(sess=>`
+   <div class="mis-row ${S.expandedMission===sess.id?'open':''}" onclick="toggleMission('${sess.id}')">
+    <div class="mis-row-hd">
+     <div style="display:flex;align-items:center;gap:8px;flex:1">
+      <span class="${sess.half==='Half A'?'half-a':'half-b'}">${sess.half}</span>
+      <div>
+       <div style="font-weight:700;font-size:13px">${sess.mission}</div>
+       <div style="font-size:11px;color:var(--t2);margin-top:1px">${sess.grade} · ${sess.type==='digital'?'💻 Digital':'🔧 Hands-on'} · ${sess.submitted}/${sess.total} submitted</div>
+      </div>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px">
+      ${sess.status==='Completed'?`<span style="font-weight:800;color:${sess.avg>=80?'var(--g)':'var(--am)'}">${sess.avg}%</span>`:''}
+      <span class="badge ${bclass(sess.status)}">${sess.status}</span>
+      <span style="font-size:14px;color:var(--t2);transition:transform .2s;${S.expandedMission===sess.id?'transform:rotate(90deg)':''}">›</span>
+     </div>
+    </div>
+    <div class="mis-row-body">
+     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--t2);margin-bottom:8px">Student Progress</div>
+     ${students.slice(sess.half==='Half A'?0:15, sess.half==='Half A'?15:30).map(stu=>{
+      const score=stu.sessions.find(s=>s.mission===sess.mission);
+      const prog=sess.status==='Completed'?(score?score.score:Math.floor(60+Math.random()*35)):stu.progress;
+      return`<div class="stu-prog-row">
+       <div class="av asm" style="background:${stu.color}">${stu.initials}</div>
+       <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${stu.name}</div></div>
+       <div style="width:80px"><div class="pb" style="height:5px"><div class="pf ${prog>=80?'g':prog>=60?'b':'a'}" style="width:${prog}%"></div></div></div>
+       <div style="width:32px;text-align:right;font-size:12px;font-weight:700;color:${prog>=80?'var(--g)':prog>=60?'var(--p)':'var(--am)'}">${prog}%</div>
+       ${sess.status==='Live'&&prog>=80?`<span style="font-size:11px;color:var(--g);margin-left:4px">✓</span>`:''}
+      </div>`;
+     }).join('')}
+    </div>
+   </div>`).join('')}
+  </div>`).join('')}
+ </div>`).join('')}
+ </div>`;
+}
+
+function toggleMission(id){
+ S.expandedMission=S.expandedMission===id?null:id;
+ const el=$('#hist-content');if(el){el.outerHTML=`<div id="hist-content">${tHistory().replace('<div id="hist-content">','').replace('</div>','')}</div>`;}
+ // Re-render history page cleanly
+ const p=$('#tp');if(p)p.innerHTML=tHistory();
+}
+
+function tPrompts(){return`
+ ${[
+  {step:'Step 1',title:'Seating Students',ic:'🪑',desc:'Seat Half A (15 students) at perimeter Chromebooks, going clockwise from the door. Seat Half B (15 students) at the 5 round tables — 3 per table. Ask students to put bags under chairs.'},
+  {step:'Step 2',title:'Switching On Chromebooks',ic:'💻',desc:'Students open the Chromebook lid — it powers on automatically. They see the SCAI Space login screen. Class code is on the sticker at the bottom of each Chromebook.'},
+  {step:'Step 3',title:'Navigating Perimeter CBs (Half A)',ic:'🖥️',desc:'(1) Read the mission brief. (2) Click Start. (3) Answer each task in order. (4) Click Submit when done. Do not skip tasks.'},
+  {step:'Step 4',title:'Using Swiftee — Centre Tables (Half B)',ic:'🤖',desc:'(1) Read the activity card on the table. (2) Click "Chat with Swiftee". (3) Type question or describe what they are building. (4) Follow Swiftee\'s instructions step by step.'},
+  {step:'Step 5',title:'Ending the Session',ic:'✅',desc:'When all students submitted, click "End Session". Review pending approvals. The session is marked complete and syncs to school admin and CG Admin. Collect styluses, pack kits.'},
+ ].map(f=>`<div style="background:linear-gradient(135deg,#EEF2FF,#ECFEFF);border-radius:var(--radl);padding:16px;margin-bottom:10px;border:1px solid #C7D2FE">
+  <div style="font-size:10px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px">${f.step}</div>
+  <div style="font-size:22px;margin-bottom:5px">${f.ic}</div>
+  <div style="font-weight:700;font-size:14px;margin-bottom:5px">${f.title}</div>
+  <div style="font-size:13px;color:var(--t2);line-height:1.6">${f.desc}</div>
+ </div>`).join('')}`}
+
+// ── PARENT REPORT CARD ──
+function renderParent(){
+ const stu=students[2];
+ const skillIcons={coding:'💻',robotics:'🤖',aiml:'🧠',problem:'🧩',teamwork:'👥'};
+ const skillNames={coding:'Coding & Logic',robotics:'Robotics',aiml:'AI & ML Concepts',problem:'Problem Solving',teamwork:'Teamwork'};
+ return`<div class="rcwrap">
+  <div class="rc">
+   <div class="rch">
+    <div style="display:flex;justify-content:center;margin-bottom:10px">${BIRD_SVG_WH.replace('width:28px;height:24px','width:48px;height:40px')}</div>
+    <div style="font-size:11px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px">SCAI Space · Skills Report</div>
+    <div style="font-size:22px;font-weight:900;margin-bottom:3px">${stu.name}</div>
+    <div style="opacity:.8;font-size:13px">Grade VII-A · Sunrise Public School · Mumbai</div>
+    <div style="margin-top:14px;display:flex;justify-content:center;gap:22px">
+     <div style="text-align:center"><div style="font-size:24px;font-weight:900">3</div><div style="font-size:11px;opacity:.7">Missions Done</div></div>
+     <div style="text-align:center"><div style="font-size:24px;font-weight:900">82%</div><div style="font-size:11px;opacity:.7">Avg Score</div></div>
+     <div style="text-align:center"><div style="font-size:24px;font-weight:900">5</div><div style="font-size:11px;opacity:.7">Badges Earned</div></div>
+    </div>
+   </div>
+   <div class="rcb">
+    <div style="font-weight:800;font-size:15px;margin-bottom:13px">🏆 Skills Progress</div>
+    ${Object.keys(stu.skills).map(k=>{const v=stu.skills[k];return`<div class="skrow"><div class="skico" style="background:${v>=80?'#ECFDF5':v>=60?'#EEF2FF':'#FFFBEB'}">${skillIcons[k]}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600;font-size:13px">${skillNames[k]}</span><span style="font-weight:700;color:${v>=80?'var(--g)':v>=60?'var(--p)':'var(--am)'}">${v}%</span></div><div class="pb"><div class="pf ${v>=80?'g':v>=60?'b':'a'}" style="width:${v}%"></div></div></div></div>`}).join('')}
+    <div class="divider"></div>
+    <div style="font-weight:800;font-size:15px;margin-bottom:13px">🚀 Mission Report</div>
+    ${stu.sessions.map((s,i)=>`<div style="padding:12px;background:var(--bg);border-radius:var(--rad);margin-bottom:8px;border:1px solid var(--br)"><div style="display:flex;align-items:center;gap:10px"><div style="width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#1B3FA0,#06B6D4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${['🤖','📊','🔧'][i]}</div><div style="flex:1"><div style="font-weight:700;font-size:13px">${s.mission}</div><div style="font-size:11px;color:var(--t2);margin-top:1px">${s.date} · ${s.type==='digital'?'💻 Digital':'🔧 Hands-on'}</div></div><div style="text-align:center"><div style="font-size:20px;font-weight:900;color:${s.score>=80?'var(--g)':s.score>=60?'var(--p)':'var(--am)'}">${s.score}%</div></div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${Array.from({length:5}).map((_,j)=>`<div style="width:26px;height:26px;border-radius:50%;background:${j<Math.ceil(s.score/20)?'var(--g)':'var(--br)'};display:flex;align-items:center;justify-content:center;font-size:13px">${j<Math.ceil(s.score/20)?'✓':'·'}</div>`).join('')}</div></div>`).join('')}
+    <div style="text-align:center;padding:13px;background:linear-gradient(135deg,#EEF2FF,#ECFEFF);border-radius:var(--radl);border:1px solid #C7D2FE;margin-top:10px"><div style="font-size:12px;color:var(--t2);margin-bottom:5px">Report updated weekly after each mission</div><div style="font-weight:700;color:var(--p)">Next Mission: Jun 28 · Data Patterns</div></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn bp" onclick="showToast('Downloading PDF...','b')">📄 Download PDF</button></div>
+   </div>
+  </div>
+ </div>`;
+}
+
+// ══ INTERACTIONS ══
+function selectSwap(posIdx){
+ if(S.swapSel===null){
+  S.swapSel=posIdx;
+ } else if(S.swapSel===posIdx){
+  S.swapSel=null; // deselect
+ } else {
+  // Swap the two positions in seatMap
+  const a=S.swapSel,b=posIdx;
+  [seatMap[a],seatMap[b]]=[seatMap[b],seatMap[a]];
+  S.swapSel=null;
+  showToast('Students swapped! ✓','g');
+ }
+ // Re-render just the SVG to avoid full page flash
+ const p=$('#tp');if(p)p.innerHTML=tClassroom();
+ if(S.session==='active')startLive();
+}
+
+function freezeSeat(){
+ S.frozen=true;S.editMode=false;S.swapSel=null;
+ showToast('Seating plan frozen! 🔒 Students are locked in.','g');
+ renderTeacher($('#app'));
+}
+
+function openStudentPanel(id){
+ const stu=students.find(s=>s.id===id);if(!stu)return;
+ const pos=seatMap.indexOf(id-1);
+ const isPerim=pos>=0&&pos<15;
+ const existing=$('#spcon');if(existing)existing.remove();
+ const div=document.createElement('div');div.id='spcon';
+ div.innerHTML=`<div class="spov" onclick="if(event.target===this)closePanel()">
+  <div class="sp">
+   <div class="sph">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+     <div class="av alg" style="background:${stu.color}">${stu.initials}</div>
+     <div><div style="font-size:15px;font-weight:800">${stu.name}</div><div style="font-size:12px;opacity:.8">${stu.grade} · ${isPerim?'💻 Perimeter (Digital)':'🔧 Centre Table '+(Math.floor(pos/3-4))}</div></div>
+     <button onclick="closePanel()" style="margin-left:auto;background:rgba(255,255,255,.2);border:none;color:white;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px">✕</button>
+    </div>
+    <div style="background:rgba(255,255,255,.15);border-radius:9px;padding:11px;display:flex;gap:16px">
+     <div style="text-align:center"><div style="font-size:20px;font-weight:900">${stu.progress}%</div><div style="font-size:10px;opacity:.7">Progress</div></div>
+     <div style="text-align:center"><div style="font-size:20px;font-weight:900">${stu.sessions.length}</div><div style="font-size:10px;opacity:.7">Missions</div></div>
+     <div style="text-align:center"><div style="font-size:20px;font-weight:900">${Math.round(Object.values(stu.skills).reduce((a,b)=>a+b,0)/5)}%</div><div style="font-size:10px;opacity:.7">Avg Skills</div></div>
+    </div>
+   </div>
+   <div class="spb">
+    <div style="font-weight:700;margin-bottom:10px">Current Session</div>
+    <div class="pb" style="height:9px;margin-bottom:4px"><div class="pf g" style="width:${stu.progress}%"></div></div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">${stu.progress}% complete ${S.session==='active'?'· <span class=\'ld\'></span> Live':''}</div>
+    <div class="divider"></div>
+    <div style="font-weight:700;margin-bottom:10px">Skills</div>
+    ${Object.keys(stu.skills).map(k=>{const v=stu.skills[k];const nm={coding:'Coding',robotics:'Robotics',aiml:'AI/ML',problem:'Problem Solving',teamwork:'Teamwork'};return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:12px">${nm[k]}</span><span style="font-size:12px;font-weight:700">${v}%</span></div><div class="pb"><div class="pf b" style="width:${v}%"></div></div></div>`}).join('')}
+    <div class="divider"></div>
+    <div style="font-weight:700;margin-bottom:10px">Past Missions</div>
+    ${stu.sessions.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--br)"><div><div style="font-size:13px;font-weight:600">${s.mission}</div><div style="font-size:11px;color:var(--t2)">${s.date}</div></div><span style="font-weight:800;color:${s.score>=80?'var(--g)':'var(--am)'}">${s.score}%</span></div>`).join('')}
+    ${S.session==='active'&&stu.progress>=80?`<div class="alert alg" style="margin-top:11px">🎉 Submitted! <button class="btn bg2 bsm" onclick="closePanel();showToast('Submission approved! 🎉','g')">Approve</button></div>`:''}
+   </div>
+  </div>
+ </div>`;
+ document.body.appendChild(div);
+}
+function closePanel(){const p=$('#spcon');if(p)p.remove();}
+
+function endSession(){
+ if(liveTimer){clearInterval(liveTimer);liveTimer=null;}
+ showModal(`<div class="mh"><div class="mt2">✅ End Session</div><button class="mx" onclick="hideModal()">✕</button></div>
+  <p style="color:var(--t2);font-size:13px;margin-bottom:14px">End <strong>Mission 3: Robot Builder — Half A</strong>? This will be marked as Completed.</p>
+  <div style="background:var(--bg);border-radius:var(--rad);padding:12px;margin-bottom:14px"><div style="font-size:13px"><span style="font-weight:700">12/15</span> students submitted</div><div style="font-size:13px;margin-top:4px"><span style="font-weight:700">3</span> pending approvals</div></div>
+  <div class="mfr"><button class="btn bs" onclick="hideModal()">Cancel</button><button class="btn br2" onclick="hideModal();S.session='idle';navigate('teacher','home');showToast('Session ended. Great class! 🎉','g')">End Session</button></div>`);
+}
+
+function showPromptDrawer(){
+ const div=document.createElement('div');div.id='pdraw';
+ div.innerHTML=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200" onclick="if(event.target===this)document.getElementById('pdraw').remove()"></div>
+  <div style="position:fixed;bottom:0;left:0;right:0;background:var(--su);border-radius:var(--radxl) var(--radxl) 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.12);z-index:201;max-height:75vh;overflow-y:auto;padding:20px;animation:sib .3s ease">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px"><div style="font-weight:800;font-size:15px">💡 Facilitator Guide</div><button onclick="document.getElementById('pdraw').remove()" style="background:none;border:none;cursor:pointer;font-size:17px">✕</button></div>
+   ${tPrompts()}
+  </div>`;
+ document.body.appendChild(div);
+}
+
+function showDayDetail(d){
+ const dt=`2026-06-${String(d).padStart(2,'0')}`;
+ const sessions=DATA.schedules.filter(s=>s.school==='Sunrise Public School'&&s.date===dt);
+ if(!sessions.length){showToast('No sessions scheduled for this day');return;}
+ showModal(`<div class="mh"><div class="mt2">📅 Jun ${d}, 2026</div><button class="mx" onclick="hideModal()">✕</button></div>
+  <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Both halves scheduled for this day</div>
+  ${sessions.map(s=>`<div style="padding:13px;background:var(--bg);border-radius:var(--rad);margin-bottom:9px;border-left:3px solid ${s.half==='Half A'?'#1B3FA0':'#8B5CF6'}">
+   <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="${s.half==='Half A'?'half-a':'half-b'}">${s.half}</span><span style="font-weight:700;font-size:13px">${s.mission}</span></div>
+   <div style="font-size:12px;color:var(--t2)">⏰ ${s.time} · 👥 ${s.grade} · 15 students · ${s.type==='digital'?'💻 Digital':'🔧 Hands-on'}</div>
+   <div style="margin-top:8px"><span class="badge ${bclass(s.status)}">${s.status}</span></div>
+  </div>`).join('')}
+  <div class="mfr"><button class="btn bp" onclick="hideModal()">Close</button></div>`);
+}
+
+function showEditSession(half,date){
+ showModal(`<div class="mh"><div class="mt2">✏️ Edit Session — ${half}</div><button class="mx" onclick="hideModal()">✕</button></div>
+  <div class="fc">
+   <div><label class="lbl">Mission</label><select class="fsel" style="width:100%">${DATA.missions.map(m=>`<option>${m.name}</option>`).join('')}</select></div>
+   <div><label class="lbl">Date</label><input class="inp" type="date" value="${date}"></div>
+   <div><label class="lbl">Start Time</label><input class="inp" type="time" value="09:00"></div>
+   <div><label class="lbl">Half</label><select class="fsel" style="width:100%"><option>Half A (Students 1–15)</option><option>Half B (Students 16–30)</option></select></div>
+  </div>
+  <div class="mfr"><button class="btn bs" onclick="hideModal()">Cancel</button><button class="btn bp" onclick="hideModal();showToast('Session updated!','g')">Save Changes</button></div>`);
+}
+
+function showAddInventory(){showModal(`<div class="mh"><div class="mt2">+ Add Component</div><button class="mx" onclick="hideModal()">✕</button></div><div class="fc"><div><label class="lbl">Component Name</label><input class="inp" placeholder="e.g., Arduino UNO R3"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div><label class="lbl">SKU</label><input class="inp" placeholder="ARD-011"></div><div><label class="lbl">Category</label><select class="fsel" style="width:100%"><option>Microcontroller</option><option>Robotics</option><option>Sensors</option><option>Components</option></select></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div><label class="lbl">School</label><select class="fsel" style="width:100%">${DATA.schools.map(s=>`<option>${s.name}</option>`).join('')}</select></div><div><label class="lbl">Qty Shipped</label><input class="inp" type="number" placeholder="0"></div></div></div><div class="mfr"><button class="btn bs" onclick="hideModal()">Cancel</button><button class="btn bp" onclick="hideModal();showToast('Component added!','g')">Save</button></div>`);}
+function showAddTraining(){showModal(`<div class="mh"><div class="mt2">Create Training Batch</div><button class="mx" onclick="hideModal()">✕</button></div><div class="fc"><div><label class="lbl">Batch Name</label><input class="inp" placeholder="e.g., Batch MH-02"></div><div><label class="lbl">School</label><select class="fsel" style="width:100%">${DATA.schools.map(s=>`<option>${s.name}</option>`).join('')}</select></div><div><label class="lbl">Topic</label><input class="inp" placeholder="Training topic"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div><label class="lbl">Date</label><input class="inp" type="date" value="2026-07-15"></div><div><label class="lbl">Mode</label><select class="fsel" style="width:100%"><option>Offline</option><option>Online</option></select></div></div></div><div class="mfr"><button class="btn bs" onclick="hideModal()">Cancel</button><button class="btn bp" onclick="hideModal();showToast('Batch created!','g')">Create</button></div>`);}
+function showScheduleMission(){showModal(`<div class="mh"><div class="mt2">Schedule Lab Session</div><button class="mx" onclick="hideModal()">✕</button></div><div class="fc"><div><label class="lbl">Mission</label><select class="fsel" style="width:100%">${DATA.missions.map(m=>`<option>${m.name}</option>`).join('')}</select></div><div><label class="lbl">Grade / Section</label><select class="fsel" style="width:100%"><option>VI-A</option><option>VI-B</option><option>VII-A</option><option>VII-B</option><option>VIII-A</option></select></div><div><label class="lbl">Half</label><select class="fsel" style="width:100%"><option value="a">Half A (Students 1–15 · Perimeter Chromebooks)</option><option value="b">Half B (Students 16–30 · Centre Tables + Swiftee)</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div><label class="lbl">Date</label><input class="inp" type="date" value="2026-07-01"></div><div><label class="lbl">Start Time</label><input class="inp" type="time" value="09:00"></div></div><div class="alert ali" style="margin-top:4px">💡 Schedule both Half A and Half B for the same date to run a full class session (30 students)</div></div><div class="mfr"><button class="btn bs" onclick="hideModal()">Cancel</button><button class="btn bp" onclick="hideModal();showToast('Session scheduled!','g')">Schedule</button></div>`);}
+function showRaiseTicket(){showModal(`<div class="mh"><div class="mt2">Raise Inventory Ticket</div><button class="mx" onclick="hideModal()">✕</button></div><div class="fc"><div><label class="lbl">Component</label><select class="fsel" style="width:100%">${DATA.inventory.map(i=>`<option>${i.name}</option>`).join('')}</select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:11px"><div><label class="lbl">Issue Type</label><select class="fsel" style="width:100%"><option>Replacement</option><option>Repair</option><option>Resupply</option></select></div><div><label class="lbl">Quantity</label><input class="inp" type="number" placeholder="1"></div></div><div><label class="lbl">Urgency</label><select class="fsel" style="width:100%"><option>High</option><option>Medium</option><option>Low</option></select></div><div><label class="lbl">Description</label><textarea class="inp" rows="3" placeholder="Describe the issue..."></textarea></div></div><div class="mfr"><button class="btn bs" onclick="hideModal()">Cancel</button><button class="btn bam" onclick="hideModal();showToast('Ticket raised! CG Admin notified.','g')">Raise Ticket</button></div>`);}
+
+// ══ LIVE UPDATES ══
+function startLive(){
+ if(liveTimer)clearInterval(liveTimer);
+ liveTimer=setInterval(()=>{
+  students.forEach(s=>{if(s.progress<100&&Math.random()>.72)s.progress=Math.min(100,s.progress+Math.floor(Math.random()*3));});
+  const C=2*Math.PI*13;
+  $$('.stu-node').forEach(node=>{
+   const pos=parseInt(node.dataset.pos);
+   const stuIdx=seatMap[pos];if(stuIdx===undefined)return;
+   const stu=students[stuIdx];
+   const rings=node.querySelectorAll('circle');
+   if(rings[1]){rings[1].setAttribute('stroke',pc(stu.progress));rings[1].setAttribute('stroke-dashoffset',(C*(1-stu.progress/100)).toFixed(1));}
+  });
+  const bar=$('.alert.alg');
+  if(bar){const ac=students.filter(s=>s.progress>50).length;const avg=Math.round(students.reduce((a,s)=>a+s.progress,0)/students.length);bar.innerHTML=`<span class="ld"></span>&nbsp;<strong>Session Live</strong> · ${ac}/30 active · Avg ${avg}%`;}
+ },3000);
+}
+
+// ══ CHARTS ══
+function initCGCharts(){
+ killCharts();
+ const def={responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#F1F5F9'},ticks:{font:{size:11}}}}};
+ const c1=$('#chs');if(c1)charts.s=new Chart(c1,{type:'bar',data:{labels:DATA.schools.map(s=>s.name.split(' ')[0]),datasets:[{data:DATA.schools.map(s=>s.missions),backgroundColor:['#1B3FA0','#06B6D4','#10B981','#8B5CF6','#F59E0B'],borderRadius:6}]},options:{...def}});
+ const c2=$('#cht');if(c2)charts.t=new Chart(c2,{type:'doughnut',data:{labels:['Digital','Hands-on'],datasets:[{data:[134,100],backgroundColor:['#1B3FA0','#10B981'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:12}}}},cutout:'65%'}});
+ const c3=$('#chm');if(c3)charts.m=new Chart(c3,{type:'bar',data:{labels:DATA.missions.map(m=>m.name.split(':')[0]),datasets:[{label:'%',data:[92,87,78,84,71,88,65,76],backgroundColor:'#1B3FA0',borderRadius:5}]},options:{...def}});
+ const c4=$('#chsk');if(c4)charts.sk=new Chart(c4,{type:'radar',data:{labels:['Coding','Robotics','AI/ML','Problem Solving','Teamwork'],datasets:[{data:[79,74,72,80,71],borderColor:'#1B3FA0',backgroundColor:'rgba(27,63,160,.15)',pointBackgroundColor:'#1B3FA0',borderWidth:2,pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{r:{grid:{color:'#F1F5F9'},ticks:{font:{size:10},stepSize:20},pointLabels:{font:{size:11}}}}}});
+}
+function initSchoolCharts(){
+ killCharts();
+ const def={responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#F1F5F9'},ticks:{font:{size:11}}}}};
+ const c1=$('#chg');if(c1)charts.g=new Chart(c1,{type:'bar',data:{labels:['Coding','Robotics','AI/ML','Problem Solving','Teamwork'],datasets:[{label:'VI',data:[72,68,70,75,65],backgroundColor:'#1B3FA0',borderRadius:4},{label:'VII',data:[82,78,80,86,77],backgroundColor:'#10B981',borderRadius:4},{label:'VIII',data:[76,72,74,79,70],backgroundColor:'#06B6D4',borderRadius:4}]},options:{...def,plugins:{legend:{display:true,position:'top',labels:{font:{size:11}}}}}});
+ const c2=$('#chmc');if(c2)charts.mc=new Chart(c2,{type:'bar',data:{labels:DATA.missions.slice(0,8).map(m=>m.name.split(':')[0]),datasets:[{data:[95,88,82,78,90,85,72,76],backgroundColor:['#1B3FA0','#06B6D4','#10B981','#8B5CF6','#F59E0B','#DB2777','#F97316','#1B3FA0'],borderRadius:5}]},options:{...def}});
+}
+
+window.addEventListener('DOMContentLoaded',()=>render());
+</script>
+</body>
+</html>
